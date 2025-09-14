@@ -1,0 +1,101 @@
+<?php
+/*
+Plugin Name:  Notfellchen
+Plugin URI:   https://notfellchen.org
+Description:  A plugin to display data from Notfellchen.org in your Wordpress site
+Version:      0.1
+Author:       Julian-Samuel Gebühr
+Author URI:   https://hyteck.de
+License:      AGPL-3.0
+License URI:  https://www.gnu.org/licenses/agpl-3.0.txt
+*/
+
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Exit if accessed directly
+}
+
+/**
+ * Enqueue external stylesheet
+ */
+function adoption_notices_enqueue_styles() {
+    wp_enqueue_style(
+            'adoption-notices-main',
+            'https://notfellchen.org/static/fellchensammlung/css/main.css',
+            array(),
+            null
+    );
+}
+
+add_action( 'wp_enqueue_scripts', 'adoption_notices_enqueue_styles' );
+
+/**
+ * Fetch adoption notices from API
+ */
+function adoption_notices_fetch( $organization_id, $api_token ) {
+    $headers  = array( "Authorization" => "Token " . $api_token );
+    $response = wp_remote_get( "https://notfellchen.org/api/organizations/" . intval( $organization_id ) . "/adoption-notices?status=active&in_hierarchy=true", array( "headers" => $headers ) );
+
+    if ( is_wp_error( $response ) ) {
+        return '<p>Technischer Fehler beim Abruf der Vermittlungen.</p>';
+    }
+
+    $body = wp_remote_retrieve_body( $response );
+    $data = json_decode( $body, true );
+
+    if ( empty( $data ) || ! is_array( $data ) ) {
+        return '<p>Keine Vermittlungen gefunden.</p>';
+    }
+
+    ob_start();
+    echo '<div class="grid">';
+
+    foreach ( $data as $adoption_notice ) {
+        ?>
+        <div class="card an-card">
+            <div class="card-header">
+                <h3 class="card-header-title"><?php echo esc_html( $adoption_notice['name'] ); ?></h3>
+            </div>
+            <div class="card-content content">
+                <p><strong>Suchen seit:</strong> <?php echo esc_html( $adoption_notice['searching_since'] ); ?></p>
+                <?php if ( ! empty( $adoption_notice['location_details'] ) ): ?>
+                    <p><strong>Standort:</strong> <?php echo esc_html( $adoption_notice['location_details'] ); ?></p>
+                <?php endif; ?>
+                <p><?php echo esc_html( $adoption_notice['description'] ); ?></p>
+                <?php if ( ! empty( $adoption_notice['photos'] ) && is_array( $adoption_notice['photos'] ) ): ?>
+                    <div class="adoption-photos">
+                        <?php foreach ( $adoption_notice['photos'] as $photo ): ?>
+                            <img src="<?php echo intval( $photo["image"] ); ?>"
+                                 alt="<?php echo esc_attr( $adoption_notice['alt_text'] ); ?>"/>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+        <?php
+    }
+
+    echo '</div>';
+
+    return ob_get_clean();
+}
+
+/**
+ * Shortcode handler
+ * Usage: [adoption_notices id="123" api_toke="VERY_SECRET"]
+ */
+function adoption_notices_shortcode( $atts ) {
+    $atts = shortcode_atts(
+            array( 'id' => 0, 'api_token' => '' ),
+            $atts,
+            'adoption_notices'
+    );
+
+    if ( ! $atts['id'] ) {
+        return '<p>Please provide a valid organization ID.</p>';
+    }
+
+    return adoption_notices_fetch( $atts['id'], $atts['api_token'] );
+}
+
+add_shortcode( 'adoption_notices', 'adoption_notices_shortcode' );
