@@ -65,8 +65,8 @@ function adoption_notices_fetch( $organization_id, $api_token ) {
                 <?php if ( ! empty( $adoption_notice['photos'] ) && is_array( $adoption_notice['photos'] ) ): ?>
                     <div class="adoption-photos">
                         <?php foreach ( $adoption_notice['photos'] as $photo ): ?>
-                            <img src="<?php echo intval( $photo["image"] ); ?>"
-                                 alt="<?php echo esc_attr( $adoption_notice['alt_text'] ); ?>"/>
+                            <img src="<?php echo $photo["image"]; ?>"
+                                 alt="<?php echo esc_attr( $photo['alt_text'] ); ?>"/>
                         <?php endforeach; ?>
                     </div>
                 <?php endif; ?>
