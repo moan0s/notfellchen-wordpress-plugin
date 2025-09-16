@@ -25,9 +25,16 @@ function adoption_notices_enqueue_styles() {
             array(),
             null
     );
+
+    wp_enqueue_style(
+            'photoswipe',
+            'https://notfellchen.org/static/fellchensammlung/css/photoswipe.css',
+    );
 }
 
 add_action( 'wp_enqueue_scripts', 'adoption_notices_enqueue_styles' );
+
+wp_enqueue_script_module( 'photoswipe', plugins_url( '/js/photoswipe.js', __FILE__ ) );
 
 /**
  * Fetch adoption notices from API
@@ -63,10 +70,17 @@ function adoption_notices_fetch( $organization_id, $api_token ) {
                 <?php endif; ?>
                 <p><?php echo esc_html( $adoption_notice['description'] ); ?></p>
                 <?php if ( ! empty( $adoption_notice['photos'] ) && is_array( $adoption_notice['photos'] ) ): ?>
-                    <div class="adoption-photos">
+                    <div class="adoption-photos gallery">
                         <?php foreach ( $adoption_notice['photos'] as $photo ): ?>
-                            <img src="<?php echo $photo["image"]; ?>"
-                                 alt="<?php echo esc_attr( $photo['alt_text'] ); ?>"/>
+                            <div class="thumbnail">
+                                <a href="<?php echo esc_attr( $photo["image"] ); ?>"
+                                   data-pswp-width="<?php echo esc_attr( $photo["width"] ); ?>"
+                                   data-pswp-height="<?php echo esc_attr( $photo["height"] ); ?>"
+                                   target="_blank">
+                                    <img src="<?php echo esc_attr( $photo["image"] ); ?>"
+                                         alt="<?php echo esc_attr( $photo['alt_text'] ); ?>">
+                                </a>
+                            </div>
                         <?php endforeach; ?>
                     </div>
                 <?php endif; ?>
