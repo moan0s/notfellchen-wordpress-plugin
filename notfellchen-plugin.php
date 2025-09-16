@@ -15,6 +15,11 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit; // Exit if accessed directly
 }
 
+if ( ! class_exists( 'Parsedown' ) ) {
+    require_once __DIR__ . '/parsedown/Parsedown.php';
+}
+
+
 /**
  * Enqueue external stylesheet
  */
@@ -36,6 +41,7 @@ add_action( 'wp_enqueue_scripts', 'adoption_notices_enqueue_styles' );
 
 wp_enqueue_script_module( 'photoswipe', plugins_url( '/js/photoswipe.js', __FILE__ ) );
 
+
 /**
  * Fetch adoption notices from API
  */
@@ -55,6 +61,11 @@ function adoption_notices_fetch( $organization_id, $api_token ) {
     }
 
     ob_start();
+
+
+    $Parsedown = new Parsedown();
+    $Parsedown->setSafeMode(true);
+
     echo '<div class="grid">';
 
     foreach ( $data as $adoption_notice ) {
@@ -68,7 +79,6 @@ function adoption_notices_fetch( $organization_id, $api_token ) {
                 <?php if ( ! empty( $adoption_notice['location_details'] ) ): ?>
                     <p><strong>Standort:</strong> <?php echo esc_html( $adoption_notice['location_details'] ); ?></p>
                 <?php endif; ?>
-                <p><?php echo esc_html( $adoption_notice['description'] ); ?></p>
                 <?php if ( ! empty( $adoption_notice['photos'] ) && is_array( $adoption_notice['photos'] ) ): ?>
                     <div class="adoption-photos gallery">
                         <?php foreach ( $adoption_notice['photos'] as $photo ): ?>
@@ -84,6 +94,12 @@ function adoption_notices_fetch( $organization_id, $api_token ) {
                         <?php endforeach; ?>
                     </div>
                 <?php endif; ?>
+                <p>
+                    <?php
+                    $description = $Parsedown->text( $adoption_notice['description'] );
+
+                    echo $description;
+                    ?></p>
             </div>
         </div>
         <?php
