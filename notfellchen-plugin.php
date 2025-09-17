@@ -93,10 +93,12 @@ function adoption_notices_fetch( $organization_id, $api_token ) {
     echo '<div class="">';
 
     foreach ( $data as $key => $adoption_notice ) {
+        $name = isset( $adoption_notice['name'] ) ? $adoption_notice['name'] : '';
+
         ?>
         <div class="card an-card">
             <div class="card-header">
-                <h3 class="card-header-title"><?php echo esc_html( $adoption_notice['name'] ); ?></h3>
+                <h3 class="card-header-title"><?php echo esc_html( $name ); ?></h3>
             </div>
             <div class="card-content"><?php if ( ! empty( $adoption_notice['photos'] ) && is_array( $adoption_notice['photos'] ) ): ?>
                     <div class="photo-gallery gallery block">
