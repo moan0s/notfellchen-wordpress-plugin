@@ -54,13 +54,14 @@ add_action( 'wp_enqueue_scripts', 'adoption_notices_enqueue_styles' );
 wp_enqueue_script_module( 'photoswipe', plugins_url( '/js/photoswipe.js', __FILE__ ) );
 wp_enqueue_script_module( 'modal-trigger', plugins_url( '/js/modal-trigger.js', __FILE__ ) );
 
-function addReadMore($text, $key) {
-    $replacement = '… <a class="js-modal-trigger" data-target="modal-adoption-notice' . $key . '">weiterlesen</a></p>';
 
+function notfellchen_add_read_more( $text, $key ) {
+    $replacement = '… <a class="js-modal-trigger" data-target="modal-adoption-notice' . esc_attr( $key ) . '">'
+                   . esc_html__( 'weiterlesen', 'notfellchen' ) . '</a></p>';
     // Replace the last closing </p>
     $result = preg_replace('/<\/p>$/', $replacement, $text);
 
-    return $result;
+    return $result === null ? $text : $result;
 }
 
 
