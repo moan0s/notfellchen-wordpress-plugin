@@ -39,13 +39,23 @@ function adoption_notices_enqueue_styles() {
             null
     );
 
+function adoption_notices_enqueue_styles() {
+    // Notfellchen style including bulma
     wp_enqueue_style(
-            'photoswipe',
-            'https://notfellchen.org/static/fellchensammlung/css/photoswipe.css',
+            'notfellchen-general-main',
+            plugins_url( '/css/notfellchen.css', __FILE__ )
     );
+
+    // Plugin main style
     wp_enqueue_style(
             'notfellchen-plugin-main',
-            plugins_url( '/css/main.css', __FILE__ ),
+            plugins_url( '/css/main.css', __FILE__ )
+    );
+
+    // Photoswipe
+    wp_enqueue_style(
+            'notfellchen-photoswipe',
+            plugins_url( '/css/photoswipe.css', __FILE__ )
     );
 }
 
