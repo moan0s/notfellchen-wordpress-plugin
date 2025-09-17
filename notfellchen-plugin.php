@@ -11,7 +11,6 @@ License URI:  https://www.gnu.org/licenses/agpl-3.0.txt
 Domain Path:  /languages
 */
 
-
 if ( ! defined( 'ABSPATH' ) ) {
     exit; // Exit if accessed directly
 }
@@ -27,17 +26,92 @@ if ( ! class_exists( 'Parsedown' ) ) {
     require_once __DIR__ . '/parsedown/Parsedown.php';
 }
 
+// --- Settings ---
+const NOTFELLCHEN_OPTION = 'notfellchen_settings';
 
-/**
- * Enqueue external stylesheet
- */
-function adoption_notices_enqueue_styles() {
-    wp_enqueue_style(
-            'adoption-notices-main',
-            'https://notfellchen.org/static/fellchensammlung/css/main.css',
-            array(),
-            null
+function notfellchen_get_settings() {
+    $defaults = array(
+            'api_token' => '',
     );
+
+    $opts = get_option( NOTFELLCHEN_OPTION, array() );
+
+    return wp_parse_args( $opts, $defaults );
+}
+
+function notfellchen_register_settings() {
+    register_setting( 'notfellchen_options_group', NOTFELLCHEN_OPTION, 'notfellchen_sanitize_settings' );
+
+    add_settings_section(
+            'notfellchen_main_section',
+            __( 'Notfellchen Einstellungen', 'notfellchen' ),
+            function () {
+                echo '<p>' . esc_html__( 'Konfiguration für das Notfellchen-Plugin.', 'notfellchen' ) . '</p>';
+            },
+            'notfellchen'
+    );
+
+    add_settings_field(
+            'api_token',
+            __( 'API Token', 'notfellchen' ),
+            'notfellchen_field_api_token',
+            'notfellchen',
+            'notfellchen_main_section'
+    );
+}
+
+add_action( 'admin_init', 'notfellchen_register_settings' );
+
+function notfellchen_sanitize_settings( $input ) {
+    $sanitized = array();
+
+    if ( isset( $input['api_token'] ) ) {
+        // store token as string, trim whitespace
+        $sanitized['api_token'] = sanitize_text_field( $input['api_token'] );
+    }
+
+    return $sanitized;
+}
+
+function notfellchen_field_api_token() {
+    $opts = notfellchen_get_settings();
+    printf(
+            '<input type="password" name="%1$s[api_token]" value="%2$s" class="regular-text" />',
+            esc_attr( NOTFELLCHEN_OPTION ),
+            esc_attr( $opts['api_token'] )
+    );
+}
+
+function notfellchen_options_page() {
+    if ( ! current_user_can( 'manage_options' ) ) {
+        return;
+    }
+
+    ?>
+    <div class="wrap">
+        <h1><?php esc_html_e( 'Notfellchen Einstellungen', 'notfellchen' ); ?></h1>
+        <form method="post" action="options.php">
+            <?php
+            settings_fields( 'notfellchen_options_group' );
+            do_settings_sections( 'notfellchen' );
+            submit_button();
+            ?>
+        </form>
+    </div>
+    <?php
+}
+
+function notfellchen_add_admin_menu() {
+    add_options_page(
+            __( 'Notfellchen', 'notfellchen' ),
+            __( 'Notfellchen', 'notfellchen' ),
+            'manage_options',
+            'notfellchen',
+            'notfellchen_options_page'
+    );
+}
+
+add_action( 'admin_menu', 'notfellchen_add_admin_menu' );
 
 function adoption_notices_enqueue_styles() {
     // Notfellchen style including bulma
@@ -101,22 +175,34 @@ function notfellchen_allowed_html() {
  * Fetch adoption notices from API
  */
 function adoption_notices_fetch( $organization_id, $api_token ) {
-    $headers  = array( "Authorization" => "Token " . $api_token );
-    $response = wp_remote_get( "https://notfellchen.org/api/organizations/" . intval( $organization_id ) . "/adoption-notices?status=active&in_hierarchy=true", array( "headers" => $headers ) );
+    $organization_id = intval( $organization_id );
+
+    if ( ! $organization_id ) {
+        return '<p>' . esc_html__( 'Ungültige Organisations-ID.', 'notfellchen' ) . '</p>';
+    }
+
+    if ( empty( $api_token ) ) {
+        return '<p>' . esc_html__( 'API-Token nicht konfiguriert.', 'notfellchen' ) . '</p>';
+    }
+
+    $headers = array( 'Authorization' => 'Token ' . $api_token );
+
+    $url = esc_url_raw( "https://notfellchen.org/api/organizations/{$organization_id}/adoption-notices?status=active&in_hierarchy=true" );
+
+    $response = wp_remote_get( $url, array( 'headers' => $headers, 'timeout' => 10 ) );
 
     if ( is_wp_error( $response ) ) {
-        return '<p>Technischer Fehler beim Abruf der Vermittlungen.</p>';
+        return '<p>' . esc_html__( 'Technischer Fehler beim Abruf der Vermittlungen.', 'notfellchen' ) . '</p>';
     }
 
     $body = wp_remote_retrieve_body( $response );
     $data = json_decode( $body, true );
 
     if ( empty( $data ) || ! is_array( $data ) ) {
-        return '<p>Keine Vermittlungen gefunden.</p>';
+        return '<p>' . esc_html__( 'Keine Vermittlungen gefunden.', 'notfellchen' ) . '</p>';
     }
 
     ob_start();
-
 
     $Parsedown = new Parsedown();
     $Parsedown->setSafeMode( true );
@@ -163,19 +249,32 @@ function adoption_notices_fetch( $organization_id, $api_token ) {
 
                 <div class="content block">
                     <?php if ( ! empty( $adoption_notice['location_details'] ) ): ?>
-                        <p><strong>Standort:</strong> <?php echo esc_html( $adoption_notice['location_details'] ); ?>
+                        <p>
+                            <strong><?php echo esc_html__( 'Standort:', 'notfellchen' ); ?></strong> <?php echo esc_html( $adoption_notice['location_details'] ); ?>
                         </p>
                     <?php endif; ?>
+
                     <?php
-                    if (mb_strlen($adoption_notice['description']) > 150) { //use mb_strlen for utf-8
-                        $description = $Parsedown->text(substr($adoption_notice['description'], 0, 150));
 
-                        echo addReadMore($description, $key);
-                        
+                    // If long, shorten and add modal trigger
+                    if ( mb_strlen( $description_raw ) > 150 ) {
+                        $excerpt_raw = mb_substr( $description_raw, 0, 150 );
+
+                        $description_html = $Parsedown->text( $excerpt_raw );
+
+                        // apply kses with explicit whitelist, then add read more link
+                        $description_safe = wp_kses( $description_html, $allowed_html );
+
+                        // ensure it ends with </p> so read-more replacement works
+                        if ( substr( $description_safe, - 4 ) !== '</p>' ) {
+                            $description_safe .= '</p>';
+                        }
+
+                        echo notfellchen_add_read_more( $description_safe, $key );
+
                     } else {
-                        $description = $Parsedown->text( $adoption_notice['description'] );
-
-                        echo $description;
+                        $description_html = $Parsedown->text( $description_raw );
+                        echo wp_kses( $description_html, $allowed_html );
                     }
                     ?>
                 </div>
@@ -229,20 +328,24 @@ function adoption_notices_fetch( $organization_id, $api_token ) {
 
 /**
  * Shortcode handler
- * Usage: [adoption_notices id="123" api_toke="VERY_SECRET"]
+ * Usage: [adoption_notices id="123"]
  */
 function adoption_notices_shortcode( $atts ) {
-    $atts = shortcode_atts(
-            array( 'id' => 0, 'api_token' => '' ),
-            $atts,
-            'adoption_notices'
-    );
+    $opts = notfellchen_get_settings();
+
+    $atts = shortcode_atts( array( 'id' => 0 ), $atts, 'adoption_notices' );
 
     if ( ! $atts['id'] ) {
         return '<p>Please provide a valid organization ID.</p>';
+    } else {
+        $organization_id = $atts['id'];
     }
 
-    return adoption_notices_fetch( $atts['id'], $atts['api_token'] );
+    $api_token = isset( $opts['api_token'] ) ? $opts['api_token'] : '';
+
+
+    return adoption_notices_fetch( $organization_id, $api_token );
 }
 
 add_shortcode( 'adoption_notices', 'adoption_notices_shortcode' );
+
