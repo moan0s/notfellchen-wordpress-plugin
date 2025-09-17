@@ -46,6 +46,16 @@ add_action( 'wp_enqueue_scripts', 'adoption_notices_enqueue_styles' );
 wp_enqueue_script_module( 'photoswipe', plugins_url( '/js/photoswipe.js', __FILE__ ) );
 wp_enqueue_script_module( 'modal-trigger', plugins_url( '/js/modal-trigger.js', __FILE__ ) );
 
+function addReadMore($text, $key) {
+    $replacement = '… <a class="js-modal-trigger" data-target="modal-adoption-notice' . $key . '">weiterlesen</a></p>';
+
+    // Replace the last closing </p>
+    $result = preg_replace('/<\/p>$/', $replacement, $text);
+
+    return $result;
+}
+
+
 
 /**
  * Fetch adoption notices from API
@@ -79,15 +89,7 @@ function adoption_notices_fetch( $organization_id, $api_token ) {
             <div class="card-header">
                 <h3 class="card-header-title"><?php echo esc_html( $adoption_notice['name'] ); ?></h3>
             </div>
-            <div class="card-content">
-                <div class="content block">
-                    <p><strong>Suchen seit:</strong> <?php echo esc_html( $adoption_notice['searching_since'] ); ?></p>
-                    <?php if ( ! empty( $adoption_notice['location_details'] ) ): ?>
-                        <p><strong>Standort:</strong> <?php echo esc_html( $adoption_notice['location_details'] ); ?>
-                        </p>
-                    <?php endif; ?>
-                </div><?php if ( ! empty( $adoption_notice['photos'] ) && is_array( $adoption_notice['photos'] ) ): ?>
-                    <hr>
+            <div class="card-content"><?php if ( ! empty( $adoption_notice['photos'] ) && is_array( $adoption_notice['photos'] ) ): ?>
                     <div class="photo-gallery gallery block">
                         <?php foreach ( $adoption_notice['photos'] as $photo ): ?>
                             <div class="gallery-photo">
@@ -104,17 +106,28 @@ function adoption_notices_fetch( $organization_id, $api_token ) {
                 <?php endif; ?>
 
                 <div class="content block">
+                    <?php if ( ! empty( $adoption_notice['location_details'] ) ): ?>
+                        <p><strong>Standort:</strong> <?php echo esc_html( $adoption_notice['location_details'] ); ?>
+                        </p>
+                    <?php endif; ?>
                     <?php
-                    $description = $Parsedown->text( $adoption_notice['description'] );
+                    if (mb_strlen($adoption_notice['description']) > 150) { //use mb_strlen for utf-8
+                        $description = $Parsedown->text(substr($adoption_notice['description'], 0, 150));
 
-                    echo $description;
+                        echo addReadMore($description, $key);
+                        
+                    } else {
+                        $description = $Parsedown->text( $adoption_notice['description'] );
+
+                        echo $description;
+                    }
                     ?>
                 </div>
             </div>
             <div class="card-footer">
 
-                <footer class="card-footer-item js-modal-trigger" data-target="modal-adoption-notice<?php echo $key ?>">
-                    Details
+                <footer class="card-footer-item">
+                    <a href="<?php echo esc_attr($adoption_notice['url']);?>" target="_blank">Mehr Informationen</a>
                 </footer>
             </div>
         </div>
@@ -123,7 +136,7 @@ function adoption_notices_fetch( $organization_id, $api_token ) {
             <div class="modal-background"></div>
             <div class="modal-card">
                 <header class="modal-card-head">
-                    <p class="modal-card-title"><?php echo esc_html( $adoption_notice['name'] ); ?></p>
+                    <p class="modal-card-title">Beschreibung</p>
                     <button class="delete" aria-label="Schließen"></button>
                 </header>
                 <section class="modal-card-body">
