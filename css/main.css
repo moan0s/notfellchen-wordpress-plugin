@@ -2,7 +2,7 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 4px;
+    gap: 6px;
     max-width: 100%;
     box-sizing: border-box;
 }
@@ -13,12 +13,21 @@
     height: 80px;
     box-sizing: border-box;
     filter: drop-shadow(3px 2px 2px #9191a7);
+    transition: all 0.2s ease-in-out;
+}
+
+.gallery-photo:hover {
+    transform: scale(1.05);
 }
 
 /* First image (full-width) */
 .gallery-photo:first-child {
     flex: 1 1 100%;
     height: 300px;
+}
+/* First image (full-width) */
+.gallery-photo:first-child:hover {
+    transform: scale(1.02);
 }
 
 /* Images */
