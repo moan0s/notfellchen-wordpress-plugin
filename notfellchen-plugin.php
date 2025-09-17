@@ -87,6 +87,7 @@ function adoption_notices_fetch( $organization_id, $api_token ) {
                         </p>
                     <?php endif; ?>
                 </div><?php if ( ! empty( $adoption_notice['photos'] ) && is_array( $adoption_notice['photos'] ) ): ?>
+                    <hr>
                     <div class="photo-gallery gallery block">
                         <?php foreach ( $adoption_notice['photos'] as $photo ): ?>
                             <div class="gallery-photo">
@@ -94,11 +95,12 @@ function adoption_notices_fetch( $organization_id, $api_token ) {
                                    data-pswp-width="<?php echo esc_attr( $photo["width"] ); ?>"
                                    data-pswp-height="<?php echo esc_attr( $photo["height"] ); ?>"
                                    target="_blank"><img src="<?php echo esc_attr( $photo["image"] ); ?>"
-                                         alt="<?php echo esc_attr( $photo['alt_text'] ); ?>">
+                                                        alt="<?php echo esc_attr( $photo['alt_text'] ); ?>">
                                 </a>
                             </div>
                         <?php endforeach; ?>
                     </div>
+                    <hr>
                 <?php endif; ?>
 
                 <div class="content block">

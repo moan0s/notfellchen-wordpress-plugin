@@ -5,6 +5,9 @@
     gap: 6px;
     max-width: 100%;
     box-sizing: border-box;
+    background: #f4f4f4;
+    padding: 8px;
+    border-radius: 2%;
 }
 
 /* Thumbnails */
