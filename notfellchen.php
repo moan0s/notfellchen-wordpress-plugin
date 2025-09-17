@@ -134,7 +134,7 @@ wp_enqueue_script_module( 'modal-trigger', plugins_url( '/js/modal-trigger.js', 
 
 function notfellchen_add_read_more( $text, $key ) {
     $replacement = '… <a class="js-modal-trigger" data-target="modal-adoption-notice' . esc_attr( $key ) . '">'
-                   . esc_html__( 'weiterlesen', 'notfellchen' ) . '</a></p>';
+                   . __( 'weiterlesen', 'notfellchen' ) . '</a></p>';
     // Replace the last closing </p>
     $result = preg_replace('/<\/p>$/', $replacement, $text);
 
