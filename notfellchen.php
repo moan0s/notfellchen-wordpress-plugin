@@ -222,16 +222,16 @@ function adoption_notices_fetch( $organization_id, $api_token ) {
                                 continue;
                             }
 
-                            $img_url = isset( $photo['image'] ) ? esc_url( $photo['image'] ) : '';
+                            $img_url = isset( $photo['image'] ) ? $photo['image']: '';
                             $img_alt = isset( $photo['alt_text'] ) ? $photo['alt_text'] : '';
                             $width   = isset( $photo['width'] ) ? intval( $photo['width'] ) : '';
                             $height  = isset( $photo['height'] ) ? intval( $photo['height'] ) : '';
                             ?>
                             <div class="gallery-photo">
-                                <a href="<?php echo $img_url; ?>"
+                                <a href="<?php echo esc_url($img_url); ?>"
                                    data-pswp-width="<?php echo esc_attr( $width ); ?>"
                                    data-pswp-height="<?php echo esc_attr( $height ); ?>"
-                                   target="_blank" rel="noopener noreferrer"><img src="<?php echo $img_url; ?>"
+                                   target="_blank" rel="noopener noreferrer"><img src="<?php echo esc_url($img_url); ?>"
                                                                                   alt="<?php echo esc_attr( $img_alt ); ?>">
                                 </a>
                             </div>
