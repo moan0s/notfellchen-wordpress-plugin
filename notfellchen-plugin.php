@@ -328,17 +328,17 @@ function adoption_notices_fetch( $organization_id, $api_token ) {
 
 /**
  * Shortcode handler
- * Usage: [adoption_notices id="123"]
+ * Usage: [adoption_notices org_id="123"]
  */
 function adoption_notices_shortcode( $atts ) {
     $opts = notfellchen_get_settings();
 
-    $atts = shortcode_atts( array( 'id' => 0 ), $atts, 'adoption_notices' );
+    $atts = shortcode_atts( array( 'org_id' => 0 ), $atts, 'adoption_notices' );
 
-    if ( ! $atts['id'] ) {
+    if ( ! $atts['org_id'] ) {
         return '<p>Please provide a valid organization ID.</p>';
     } else {
-        $organization_id = $atts['id'];
+        $organization_id = $atts['org_id'];
     }
 
     $api_token = isset( $opts['api_token'] ) ? $opts['api_token'] : '';
