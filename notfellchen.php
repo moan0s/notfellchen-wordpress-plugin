@@ -15,13 +15,6 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit; // Exit if accessed directly
 }
 
-// Load translations
-function notfellchen_load_textdomain() {
-    load_plugin_textdomain( 'notfellchen', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
-}
-
-add_action( 'plugins_loaded', 'notfellchen_load_textdomain' );
-
 if ( ! class_exists( 'Parsedown' ) ) {
     require_once __DIR__ . '/parsedown/Parsedown.php';
 }
