@@ -80,14 +80,14 @@ function adoption_notices_fetch( $organization_id, $api_token ) {
                 <h3 class="card-header-title"><?php echo esc_html( $adoption_notice['name'] ); ?></h3>
             </div>
             <div class="card-content">
-                <div class="content">
+                <div class="content block">
                     <p><strong>Suchen seit:</strong> <?php echo esc_html( $adoption_notice['searching_since'] ); ?></p>
                     <?php if ( ! empty( $adoption_notice['location_details'] ) ): ?>
                         <p><strong>Standort:</strong> <?php echo esc_html( $adoption_notice['location_details'] ); ?>
                         </p>
                     <?php endif; ?>
                 </div><?php if ( ! empty( $adoption_notice['photos'] ) && is_array( $adoption_notice['photos'] ) ): ?>
-                    <div class="photo-gallery gallery">
+                    <div class="photo-gallery gallery block">
                         <?php foreach ( $adoption_notice['photos'] as $photo ): ?>
                             <div class="gallery-photo">
                                 <a href="<?php echo esc_attr( $photo["image"] ); ?>"
@@ -101,7 +101,7 @@ function adoption_notices_fetch( $organization_id, $api_token ) {
                     </div>
                 <?php endif; ?>
 
-                <div class="content">
+                <div class="content block">
                     <?php
                     $description = $Parsedown->text( $adoption_notice['description'] );
 
