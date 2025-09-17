@@ -1,0 +1,34 @@
+.photo-gallery {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* Thumbnails */
+.gallery-photo {
+    flex: 0 0 80px;
+    height: 80px;
+    box-sizing: border-box;
+    filter: drop-shadow(3px 2px 2px #9191a7);
+}
+
+/* First image (full-width) */
+.gallery-photo:first-child {
+    flex: 1 1 100%;
+    height: 300px;
+}
+
+/* Images */
+.photo-gallery img {
+    object-fit: cover;
+    width: 100%; /* Makes sure they are all the same site */
+    height: 100%;
+    border-radius: 2%;
+}
+
+.gallery a:focus {
+    outline: none;
+}
