@@ -2,12 +2,13 @@
 /*
 Plugin Name:  Notfellchen
 Plugin URI:   https://notfellchen.org
-Description:  A plugin to display data from Notfellchen.org in your Wordpress site
+Description:  A plugin to display data from Notfellchen.org in your WordPress site
 Version:      0.1
 Author:       Julian-Samuel Gebühr
 Author URI:   https://hyteck.de
 License:      AGPL-3.0
 License URI:  https://www.gnu.org/licenses/agpl-3.0.txt
+Domain Path:  /languages
 */
 
 
