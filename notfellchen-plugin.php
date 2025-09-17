@@ -40,6 +40,7 @@ function adoption_notices_enqueue_styles() {
 add_action( 'wp_enqueue_scripts', 'adoption_notices_enqueue_styles' );
 
 wp_enqueue_script_module( 'photoswipe', plugins_url( '/js/photoswipe.js', __FILE__ ) );
+wp_enqueue_script_module( 'modal-trigger', plugins_url( '/js/modal-trigger.js', __FILE__ ) );
 
 
 /**
@@ -64,45 +65,75 @@ function adoption_notices_fetch( $organization_id, $api_token ) {
 
 
     $Parsedown = new Parsedown();
-    $Parsedown->setSafeMode(true);
+    $Parsedown->setSafeMode( true );
 
-    echo '<div class="grid">';
+    echo '<div class="">';
 
-    foreach ( $data as $adoption_notice ) {
+    foreach ( $data as $key => $adoption_notice ) {
         ?>
-        <div class="card an-card">
-            <div class="card-header">
-                <h3 class="card-header-title"><?php echo esc_html( $adoption_notice['name'] ); ?></h3>
-            </div>
-            <div class="card-content content">
-                <p><strong>Suchen seit:</strong> <?php echo esc_html( $adoption_notice['searching_since'] ); ?></p>
-                <?php if ( ! empty( $adoption_notice['location_details'] ) ): ?>
-                    <p><strong>Standort:</strong> <?php echo esc_html( $adoption_notice['location_details'] ); ?></p>
-                <?php endif; ?>
-                <?php if ( ! empty( $adoption_notice['photos'] ) && is_array( $adoption_notice['photos'] ) ): ?>
-                    <div class="adoption-photos gallery">
-                        <?php foreach ( $adoption_notice['photos'] as $photo ): ?>
-                            <div class="thumbnail">
-                                <a href="<?php echo esc_attr( $photo["image"] ); ?>"
-                                   data-pswp-width="<?php echo esc_attr( $photo["width"] ); ?>"
-                                   data-pswp-height="<?php echo esc_attr( $photo["height"] ); ?>"
-                                   target="_blank">
-                                    <img src="<?php echo esc_attr( $photo["image"] ); ?>"
-                                         alt="<?php echo esc_attr( $photo['alt_text'] ); ?>">
-                                </a>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-                <?php endif; ?>
-                <p>
-                    <?php
-                    $description = $Parsedown->text( $adoption_notice['description'] );
+        <div class="js-modal-trigger" data-target="modal-adoption-notice<?php echo $key ?>">
+            <div class="card an-card">
+                <div class="card-header">
+                    <h3 class="card-header-title"><?php echo esc_html( $adoption_notice['name'] ); ?></h3>
+                </div>
+                <div class="card-content content">
+                    <p><strong>Suchen seit:</strong> <?php echo esc_html( $adoption_notice['searching_since'] ); ?></p>
+                    <?php if ( ! empty( $adoption_notice['location_details'] ) ): ?>
+                        <p><strong>Standort:</strong> <?php echo esc_html( $adoption_notice['location_details'] ); ?>
+                        </p>
+                    <?php endif; ?>
+                    <?php if ( ! empty( $adoption_notice['photos'] ) && is_array( $adoption_notice['photos'] ) ): ?>
+                        <div class="adoption-photos gallery">
+                            <?php foreach ( $adoption_notice['photos'] as $photo ): ?>
+                                <div class="thumbnail">
+                                    <a href="<?php echo esc_attr( $photo["image"] ); ?>"
+                                       data-pswp-width="<?php echo esc_attr( $photo["width"] ); ?>"
+                                       data-pswp-height="<?php echo esc_attr( $photo["height"] ); ?>"
+                                       target="_blank">
+                                        <img src="<?php echo esc_attr( $photo["image"] ); ?>"
+                                             alt="<?php echo esc_attr( $photo['alt_text'] ); ?>">
+                                    </a>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                    <p>
+                        <?php
+                        $description = $Parsedown->text( $adoption_notice['description'] );
 
-                    echo $description;
-                    ?></p>
+                        echo $description;
+                        ?>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div id="modal-adoption-notice<?php echo $key ?>" class="modal">
+            <div class="modal-background"></div>
+            <div class="modal-card">
+                <header class="modal-card-head">
+                    <p class="modal-card-title"><?php echo esc_html( $adoption_notice['name'] ); ?></p>
+                    <button class="delete" aria-label="Schließen"></button>
+                </header>
+                <section class="modal-card-body">
+                    <div class="content">
+                        <?php
+                        $description = $Parsedown->text( $adoption_notice['description'] );
+
+                        echo $description;
+                        ?>
+                    </div>
+                </section>
+                <footer class="modal-card-foot">
+                    <a href="<?php echo esc_attr( $adoption_notice['url'] ); ?>"
+                       class="button is-primary is-fullwidth">
+                        Mehr erfahren
+                    </a>
+                </footer>
             </div>
         </div>
         <?php
+
     }
 
     echo '</div>';
