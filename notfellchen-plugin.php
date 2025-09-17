@@ -64,6 +64,27 @@ function notfellchen_add_read_more( $text, $key ) {
     return $result === null ? $text : $result;
 }
 
+// Define allowed HTML tags for markdown
+function notfellchen_allowed_html() {
+    return array(
+            'a'          => array( 'href' => true, 'title' => true, 'target' => true, 'rel' => true ),
+            'p'          => array(),
+            'br'         => array(),
+            'strong'     => array(),
+            'em'         => array(),
+            'ul'         => array(),
+            'ol'         => array(),
+            'li'         => array(),
+            'img'        => array( 'src' => true, 'alt' => true, 'title' => true, 'width' => true, 'height' => true ),
+            'blockquote' => array(),
+            'code'       => array(),
+            'pre'        => array(),
+            'h1'         => array(),
+            'h2'         => array(),
+            'h3'         => array(),
+            'h4'         => array(),
+    );
+}
 
 
 /**
@@ -92,8 +113,12 @@ function adoption_notices_fetch( $organization_id, $api_token ) {
 
     echo '<div class="">';
 
+    $allowed_html = notfellchen_allowed_html();
+
     foreach ( $data as $key => $adoption_notice ) {
         $name = isset( $adoption_notice['name'] ) ? $adoption_notice['name'] : '';
+        $url = $adoption_notice['url'] ?? '';
+        $description_raw = isset( $adoption_notice['description'] ) ? $adoption_notice['description'] : '';
 
         ?>
         <div class="card an-card">
@@ -148,37 +173,43 @@ function adoption_notices_fetch( $organization_id, $api_token ) {
             <div class="card-footer">
 
                 <footer class="card-footer-item">
-                    <a href="<?php echo esc_attr($adoption_notice['url']);?>" target="_blank">Mehr Informationen</a>
+                    <?php
+                    if ( $url ) : ?>
+                        <a href="<?php echo esc_url( $url ); ?>" target="_blank"
+                           rel="noopener noreferrer"><?php echo esc_html__( 'Mehr Informationen', 'notfellchen' ); ?></a>
+                    <?php endif; ?>
                 </footer>
             </div>
         </div>
 
-        <div id="modal-adoption-notice<?php echo $key ?>" class="modal">
-            <div class="modal-background"></div>
-            <div class="modal-card">
-                <header class="modal-card-head">
-                    <p class="modal-card-title">Beschreibung</p>
-                    <button class="delete" aria-label="Schließen"></button>
-                </header>
-                <section class="modal-card-body">
-                    <div class="content">
-                        <?php
-                        $description = $Parsedown->text( $adoption_notice['description'] );
-
-                        echo $description;
-                        ?>
-                    </div>
-                </section>
-                <footer class="modal-card-foot">
-                    <a href="<?php echo esc_attr( $adoption_notice['url'] ); ?>"
-                       class="button is-primary is-fullwidth">
-                        Mehr erfahren
-                    </a>
-                </footer>
+        <?php if ( isset( $adoption_notice['description'] ) ) : ?>
+            <div id="modal-adoption-notice<?php echo esc_attr( $key ); ?>" class="modal">
+                <div class="modal-background"></div>
+                <div class="modal-card">
+                    <header class="modal-card-head">
+                        <p class="modal-card-title"><?php echo esc_html__( 'Beschreibung', 'notfellchen' ); ?></p>
+                        <button class="delete"
+                                aria-label="<?php echo esc_attr__( 'Schließen', 'notfellchen' ); ?>"></button>
+                    </header>
+                    <section class="modal-card-body">
+                        <div class="content">
+                            <?php
+                            $description_html = $Parsedown->text( $adoption_notice['description'] );
+                            echo wp_kses( $description_html, $allowed_html );
+                            ?>
+                        </div>
+                    </section>
+                    <footer class="modal-card-foot">
+                        <?php if ( ! empty( $url ) ) : ?>
+                            <a href="<?php echo esc_url( $url ); ?>" class="button is-primary is-fullwidth"
+                               rel="noopener noreferrer"><?php echo esc_html__( 'Mehr erfahren', 'notfellchen' ); ?></a>
+                        <?php endif; ?>
+                    </footer>
+                </div>
             </div>
-        </div>
+        <?php endif; ?>
+
         <?php
-
     }
 
     echo '</div>';
