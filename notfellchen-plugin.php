@@ -100,15 +100,25 @@ function adoption_notices_fetch( $organization_id, $api_token ) {
             <div class="card-header">
                 <h3 class="card-header-title"><?php echo esc_html( $name ); ?></h3>
             </div>
-            <div class="card-content"><?php if ( ! empty( $adoption_notice['photos'] ) && is_array( $adoption_notice['photos'] ) ): ?>
+            <div class="card-content">
+                <?php if ( ! empty( $adoption_notice['photos'] ) && is_array( $adoption_notice['photos'] ) ): ?>
                     <div class="photo-gallery gallery block">
-                        <?php foreach ( $adoption_notice['photos'] as $photo ): ?>
+                        <?php foreach ( $adoption_notice['photos'] as $photo ):
+                            if ( ! is_array( $photo ) ) {
+                                continue;
+                            }
+
+                            $img_url = isset( $photo['image'] ) ? esc_url( $photo['image'] ) : '';
+                            $img_alt = isset( $photo['alt_text'] ) ? $photo['alt_text'] : '';
+                            $width   = isset( $photo['width'] ) ? intval( $photo['width'] ) : '';
+                            $height  = isset( $photo['height'] ) ? intval( $photo['height'] ) : '';
+                            ?>
                             <div class="gallery-photo">
-                                <a href="<?php echo esc_attr( $photo["image"] ); ?>"
-                                   data-pswp-width="<?php echo esc_attr( $photo["width"] ); ?>"
-                                   data-pswp-height="<?php echo esc_attr( $photo["height"] ); ?>"
-                                   target="_blank"><img src="<?php echo esc_attr( $photo["image"] ); ?>"
-                                                        alt="<?php echo esc_attr( $photo['alt_text'] ); ?>">
+                                <a href="<?php echo $img_url; ?>"
+                                   data-pswp-width="<?php echo esc_attr( $width ); ?>"
+                                   data-pswp-height="<?php echo esc_attr( $height ); ?>"
+                                   target="_blank" rel="noopener noreferrer"><img src="<?php echo $img_url; ?>"
+                                                                                  alt="<?php echo esc_attr( $img_alt ); ?>">
                                 </a>
                             </div>
                         <?php endforeach; ?>
