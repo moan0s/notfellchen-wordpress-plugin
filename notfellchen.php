@@ -106,7 +106,7 @@ function notfellchen_add_admin_menu() {
 
 add_action( 'admin_menu', 'notfellchen_add_admin_menu' );
 
-function adoption_notices_enqueue_styles() {
+function notfellchen_adoption_notices_enqueue_styles() {
     // Notfellchen style including bulma
     wp_enqueue_style(
             'notfellchen-general-main',
@@ -126,7 +126,7 @@ function adoption_notices_enqueue_styles() {
     );
 }
 
-add_action( 'wp_enqueue_scripts', 'adoption_notices_enqueue_styles' );
+add_action( 'wp_enqueue_scripts', 'notfellchen_adoption_notices_enqueue_styles' );
 
 wp_enqueue_script_module( 'photoswipe', plugins_url( '/js/photoswipe.js', __FILE__ ) );
 wp_enqueue_script_module( 'modal-trigger', plugins_url( '/js/modal-trigger.js', __FILE__ ) );
@@ -136,7 +136,7 @@ function notfellchen_add_read_more( $text, $key ) {
     $replacement = '… <a class="js-modal-trigger" data-target="modal-adoption-notice' . esc_attr( $key ) . '">'
                    . __( 'weiterlesen', 'notfellchen' ) . '</a></p>';
     // Replace the last closing </p>
-    $result = preg_replace('/<\/p>$/', $replacement, $text);
+    $result = preg_replace( '/<\/p>$/', $replacement, $text );
 
     return $result === null ? $text : $result;
 }
@@ -167,7 +167,7 @@ function notfellchen_allowed_html() {
 /**
  * Fetch adoption notices from API
  */
-function adoption_notices_fetch( $organization_id, $api_token ) {
+function notfellchen_adoption_notices_fetch( $organization_id, $api_token ) {
     $organization_id = intval( $organization_id );
 
     if ( ! $organization_id ) {
@@ -182,7 +182,34 @@ function adoption_notices_fetch( $organization_id, $api_token ) {
 
     $url = esc_url_raw( "https://notfellchen.org/api/organizations/{$organization_id}/adoption-notices?status=active&in_hierarchy=true" );
 
-    $response = wp_remote_get( $url, array( 'headers' => $headers, 'timeout' => 10 ) );
+    $response    = wp_remote_get( $url, array( 'headers' => $headers, 'timeout' => 10 ) );
+    $status_code = wp_remote_retrieve_response_code( $response );
+    $body        = wp_remote_retrieve_body( $response );
+    $data        = json_decode( $body, true );
+
+    ob_start();
+
+    if ( $status_code != 200 ) { ?>
+        <div class="message is-warning">
+            <div class="message-header">
+                Fehler beim Datenabruf
+            </div>
+            <div class="message-body content">
+                <?php
+                echo "<p>Status Code: " . esc_html( $status_code ) . "</p>"; ?>
+                <p>
+                    <?php
+                    if ( empty( $data ) ) {
+                        ?>Keine Daten in der Antwort des Servers<?php
+                    } else {
+                        echo esc_html( wp_remote_retrieve_body( $response ) );
+                    }
+                    ?>
+                </p>
+            </div>
+        </div>
+        <?php return ob_get_clean();
+    }
 
     if ( is_wp_error( $response ) ) {
         return '<p>' . esc_html__( 'Technischer Fehler beim Abruf der Vermittlungen.', 'notfellchen' ) . '</p>';
@@ -192,10 +219,17 @@ function adoption_notices_fetch( $organization_id, $api_token ) {
     $data = json_decode( $body, true );
 
     if ( empty( $data ) || ! is_array( $data ) ) {
-        return '<p>' . esc_html__( 'Keine Vermittlungen gefunden.', 'notfellchen' ) . '</p>';
+        ?>
+        <div class="message is-warning">
+            <div class="message-header">
+                <?php esc_html__( 'Keine Vermittlungen gefunden.', 'notfellchen' ) ?>
+            </div>
+            <div class="message-body content">
+                Es konnten keine aktuellen Vermittlungen gefunden werden. Schau zu einem späteren Zeitpunkt noch einmal oder nutze die <a href="https://notfellchen.org/suchen/">Umkreissuche</a>.
+            </div>
+        </div>
+        <?php return ob_get_clean();
     }
-
-    ob_start();
 
     $Parsedown = new Parsedown();
     $Parsedown->setSafeMode( true );
@@ -205,8 +239,8 @@ function adoption_notices_fetch( $organization_id, $api_token ) {
     $allowed_html = notfellchen_allowed_html();
 
     foreach ( $data as $key => $adoption_notice ) {
-        $name = isset( $adoption_notice['name'] ) ? $adoption_notice['name'] : '';
-        $url = $adoption_notice['url'] ?? '';
+        $name            = isset( $adoption_notice['name'] ) ? $adoption_notice['name'] : '';
+        $url             = $adoption_notice['url'] ?? '';
         $description_raw = isset( $adoption_notice['description'] ) ? $adoption_notice['description'] : '';
 
         ?>
@@ -222,17 +256,18 @@ function adoption_notices_fetch( $organization_id, $api_token ) {
                                 continue;
                             }
 
-                            $img_url = isset( $photo['image'] ) ? $photo['image']: '';
+                            $img_url = isset( $photo['image'] ) ? $photo['image'] : '';
                             $img_alt = isset( $photo['alt_text'] ) ? $photo['alt_text'] : '';
                             $width   = isset( $photo['width'] ) ? intval( $photo['width'] ) : '';
                             $height  = isset( $photo['height'] ) ? intval( $photo['height'] ) : '';
                             ?>
                             <div class="gallery-photo">
-                                <a href="<?php echo esc_url($img_url); ?>"
+                                <a href="<?php echo esc_url( $img_url ); ?>"
                                    data-pswp-width="<?php echo esc_attr( $width ); ?>"
                                    data-pswp-height="<?php echo esc_attr( $height ); ?>"
-                                   target="_blank" rel="noopener noreferrer"><img src="<?php echo esc_url($img_url); ?>"
-                                                                                  alt="<?php echo esc_attr( $img_alt ); ?>">
+                                   target="_blank" rel="noopener noreferrer"><img
+                                            src="<?php echo esc_url( $img_url ); ?>"
+                                            alt="<?php echo esc_attr( $img_alt ); ?>">
                                 </a>
                             </div>
                         <?php endforeach; ?>
@@ -323,7 +358,7 @@ function adoption_notices_fetch( $organization_id, $api_token ) {
  * Shortcode handler
  * Usage: [adoption_notices org_id="123"]
  */
-function adoption_notices_shortcode( $atts ) {
+function notfellchen_adoption_notices_shortcode( $atts ) {
     $opts = notfellchen_get_settings();
 
     $atts = shortcode_atts( array( 'org_id' => 0 ), $atts, 'adoption_notices' );
@@ -337,8 +372,8 @@ function adoption_notices_shortcode( $atts ) {
     $api_token = isset( $opts['api_token'] ) ? $opts['api_token'] : '';
 
 
-    return adoption_notices_fetch( $organization_id, $api_token );
+    return notfellchen_adoption_notices_fetch( $organization_id, $api_token );
 }
 
-add_shortcode( 'adoption_notices', 'adoption_notices_shortcode' );
+add_shortcode( 'notfellchen_adoption_notices', 'notfellchen_adoption_notices_shortcode' );
 
