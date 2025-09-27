@@ -4,7 +4,69 @@ $grey-light: #c4c6ce;
 $grey-dark: #262728;
 $confirm: hsl(133deg, 100%, calc(41% + 0%));
 
+.block:not(:last-child) {
+  margin-bottom: 1.5rem;
+}
+
+.card-container {
+  display: flex;
+}
+
+.card {
+  border: 2px solid grey;
+  filter: drop-shadow(3px 2px 2px #9191a7);
+}
 
 .card-header {
-    background-color: $primary;
+  background-color: $primary;
+}
+
+// Modal
+
+// Background
+.notfellchen-modal {
+  align-items: center;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  position: fixed;
+  z-index: 40;
+}
+
+.notfellchen-modal-background {
+  bottom: 0;
+  left: 0;
+  position: fixed;
+  right: 0;
+  top: 0;
+  background-color: #4f4f4f85; // Transparent grey color
+}
+
+/* Modal Card that displays the content */
+.notfellchen-modal-card {
+  background-color: #fefefe;
+  margin: auto;
+  padding: 20px;
+  border: 1px solid #888;
+  width: 80%;
+  position: relative;
+  z-index: 42;
+}
+
+/* The Close Button */
+.notfellchen-delete {
+  color: #aaaaaa;
+  float: right;
+  font-size: 28px;
+  font-weight: bold;
+  background: none;
+  border: none;
+}
+
+.notfellchen-delete:hover,
+.notfellchen-delete:focus {
+  color: #000;
+  cursor: pointer;
+  text-decoration: none;
 }

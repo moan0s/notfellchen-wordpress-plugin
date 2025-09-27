@@ -1,15 +1,18 @@
 document.addEventListener('DOMContentLoaded', () => {
     // Functions to open and close a modal
     function openModal($el) {
-        $el.classList.add('is-active');
+        //$el.classList.add('is-active');
+
+        $el.style.display = 'block';
     }
 
     function closeModal($el) {
-        $el.classList.remove('is-active');
+        //$el.classList.remove('is-active');
+        $el.style.display = 'none';
     }
 
     function closeAllModals() {
-        (document.querySelectorAll('.modal') || []).forEach(($modal) => {
+        (document.querySelectorAll('.notfellchen-modal') || []).forEach(($modal) => {
             closeModal($modal);
         });
     }
@@ -25,8 +28,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Add a click event on various child elements to close the parent modal
-    (document.querySelectorAll('.modal-background, .modal-close, .modal-card-head .delete, .modal-card-foot .button') || []).forEach(($close) => {
-        const $target = $close.closest('.modal');
+    (document.querySelectorAll('.notfellchen-mxodal, .notfellchen-delete') || []).forEach(($close) => {
+        const $target = $close.closest('.notfellchen-modal');
 
         $close.addEventListener('click', () => {
             closeModal($target);
