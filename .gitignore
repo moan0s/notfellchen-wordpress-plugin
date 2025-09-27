@@ -1,1 +1,4 @@
 *.zip
+css/notfellchen.css*
+node_modules
+package-lock.json
