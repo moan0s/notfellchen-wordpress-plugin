@@ -4,25 +4,132 @@ $grey-light: #c4c6ce;
 $grey-dark: #262728;
 $confirm: hsl(133deg, 100%, calc(41% + 0%));
 
-.block:not(:last-child) {
+
+.notfellchen-block:not(:last-child) {
   margin-bottom: 1.5rem;
 }
 
-.card-container {
+///////////
+// Cards //
+///////////
+
+$card-radius: 0.75rem;
+
+.notfellchen-card-container {
   display: flex;
 }
 
-.card {
-  border: 2px solid grey;
-  filter: drop-shadow(3px 2px 2px #9191a7);
+.notfellchen-card {
+  border-radius: $card-radius;
+  box-shadow: rgba(9, 10, 12, 0.1) 0px 8px 16px -2px, rgba(9, 10, 12, 0.02) 0px 0px 0px 1px;
 }
 
-.card-header {
+.notfellchen-card-header {
   background-color: $primary;
 }
 
-// Modal
+.notfellchen-card-header:first-child {
+  border-start-start-radius: $card-radius;
+  border-start-end-radius: $card-radius;
+}
+
+.notfellchen-card-header-title {
+  align-items: center;
+  color: black;
+  display: flex;
+  flex-grow: 1;
+  font-weight: bold;
+  padding: 0.75rem;
+}
+
+.notfellchen-card-content {
+  padding: 1.5rem;
+}
+
+.notfellchen-card-footer {
+  border-end-start-radius: $card-radius;
+  border-end-end-radius: $card-radius;
+  border-top: 1px solid gray;
+  align-items: stretch;
+  display: flex;
+}
+
+.notfellchen-card-footer-item {
+  align-items: center;
+  display: flex;
+  flex-basis: 0;
+  flex-grow: 1;
+  flex-shrink: 0;
+  justify-content: center;
+  padding: calc($card-radius/2);
+}
+
+///////////
+// Modal //
+///////////
 
 .notfellchen-modal::backdrop {
   background-color: rgba(79, 79, 79, 0.55);
+}
+
+.notfellchen-hr {
+  background-color: rgba(148, 148, 148, 0.17);
+  border: none;
+  display: block;
+  height: 2px;
+  margin: 1.5rem;
+}
+
+/////////////
+// Gallery //
+/////////////
+
+.photo-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: #f4f4f4;
+  padding: 8px;
+  border-radius: 2%;
+}
+
+////////////////
+// Thumbnails //
+////////////////
+
+.notfellchen-gallery-photo {
+  flex: 0 0 80px;
+  height: 80px;
+  box-sizing: border-box;
+  filter: drop-shadow(3px 2px 2px #9191a7);
+  transition: all 0.2s ease-in-out;
+}
+
+.notfellchen-gallery-photo:hover {
+  transform: scale(1.05);
+}
+
+/* First image (full-width) */
+.notfellchen-gallery-photo:first-child {
+  flex: 1 1 100%;
+  height: 300px;
+}
+/* First image (full-width) */
+.notfellchen-gallery-photo:first-child:hover {
+  transform: scale(1.02);
+}
+
+/* Images */
+.notfellchen-photo-gallery img {
+  object-fit: cover;
+  width: 100%; /* Makes sure they are all the same site */
+  height: 100%;
+  border-radius: 2%;
+}
+
+.notfellchen-gallery a:focus {
+  outline: none;
 }

@@ -309,7 +309,7 @@ function notfellchen_adoption_notices_fetch( $organization_id, $api_token ) {
             </div>
             <div class="card-footer">
 
-                <footer class="card-footer-item">
+                <footer class="notfellchen-card-footer-item">
                     <?php
                     if ( $url ) : ?>
                         <a href="<?php echo esc_url( $url ); ?>" target="_blank"
