@@ -6,10 +6,10 @@
     <link rel="stylesheet" href="../css/main.css">
     <link rel="stylesheet" href="../css/notfellchen.css">
     <link rel="stylesheet" href="../css/photoswipe.css">
+    <script src="../js/photoswipe-lightbox.esm.js"></script>
+    <script type="module" src="../js/photoswipe.js"></script>
 
     <script src="../js/modal-trigger.js"></script>
-    <script src="../js/photoswipe-lightbox.esm.js"></script>
-    <script src="../js/photoswipe.js"></script>
 </head>
 <body>
 
@@ -21,8 +21,8 @@
                 <h3 class="notfellchen-card-header-title">Süße Laborratten suchen Zuhause</h3>
             </header>
             <div class="notfellchen-card-content">
-                <div class="photo-gallery gallery block">
-                    <div class="gallery-photo">
+                <div class="notfellchen-photo-gallery notfellchen-gallery notfellchen-block">
+                    <div class="notfellchen-gallery-photo">
                         <a href="https://media.notfellchen.org/images/Laboriw1.jpg"
                            data-pswp-width="1200"
                            data-pswp-height="1600"
@@ -31,7 +31,7 @@
                                 alt="Eine Albinoratte läuft neugierig auf die Kamera zu"><br/>
                         </a>
                     </div>
-                    <div class="gallery-photo">
+                    <div class="notfellchen-gallery-photo">
                         <a href="https://media.notfellchen.org/images/laboriw2.jpg"
                            data-pswp-width="1200"
                            data-pswp-height="1600"
@@ -40,7 +40,7 @@
                                 alt="Eine Albinoratte schnüffelt neugierig in Richtung der Kamera. Im Hintergrund toben zwei andere Albinoratten an einem Plastikhäusschen"><br/>
                         </a>
                     </div>
-                    <div class="gallery-photo">
+                    <div class="notfellchen-gallery-photo">
                         <a href="https://media.notfellchen.org/images/laboriw3.jpg"
                            data-pswp-width="1200"
                            data-pswp-height="1600"
@@ -49,7 +49,7 @@
                                 alt="Eine Albinoratte verdeckt unscharf den linken Teil des Bildes, im Hintergrund knabbert eine andere an einem Körnchen"><br/>
                         </a>
                     </div>
-                    <div class="gallery-photo">
+                    <div class="notfellchen-gallery-photo">
                         <a href="https://media.notfellchen.org/images/laboriw4.jpg"
                            data-pswp-width="899"
                            data-pswp-height="1599"
@@ -60,7 +60,7 @@
                     </div>
                 </div>
                 <hr class="notfellchen-hr">
-                <div class="block">
+                <div class="notfellchen-block">
                     <p>
                         <strong>Standort:</strong> Ingolstadt </p>
                     <p>3 dreier Gruppen weibliche Ratten aus dem Labor (Wistar), geboren Sommer 2024, suchen ab Oktober
@@ -77,16 +77,18 @@
                 </footer>
             </div>
         </div>
-        <dialog id="modal-adoption-notice1" closedby="any" class="notfellchen-modal">
+        <dialog id="modal-adoption-notice1" closedby="any" class="notfellchen-modal notfellchen-card">
 
-            <div class="notfellchen-modal-card">
-                <header class="notfellchen-modal-card-head">
-                    <h2 class="notfellchen-modal-card-title">Beschreibung</h2>
-                    <button class="notfellchen-delete"
-                            aria-label="Schließen">x
-                    </button>
+            <div class="">
+                <header class="notfellchen-card-header">
+                    <div class="notfellchen-card-header-title">
+                        <h2>Beschreibung</h2>
+                        <button class="notfellchen-delete"
+                                aria-label="Schließen">x
+                        </button>
+                    </div>
                 </header>
-                <section class="notfellchen-modal-card-body">
+                <section class="notfellchen-card-content">
                     <p>
                         3 dreier Gruppen weibliche Ratten aus dem Labor (Wistar), geboren Sommer 2024, suchen ab
                         Oktober neue
@@ -95,9 +97,11 @@
                     <p>Sie sind aktuell in der Pflegestelle Ingolstadt beherbergt.</p>
                     <p>Charakter von zutraulich bis schüchtern alles dabei</p>
                 </section>
-                <footer class="modal-card-foot">
-                    <a href="https://notfellchen.org/vermittlung/110/" class="button is-primary is-fullwidth"
-                       rel="noopener noreferrer">Mehr erfahren</a><br/>
+                <footer class="notfellchen-card-footer">
+                    <div class="notfellchen-card-footer-item">
+                        <a href="https://notfellchen.org/vermittlung/110/" class="button is-primary is-fullwidth"
+                           rel="noopener noreferrer">Mehr erfahren</a><br/>
+                    </div>
                 </footer>
             </div>
         </dialog>

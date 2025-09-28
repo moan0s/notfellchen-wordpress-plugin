@@ -26,6 +26,7 @@ $card-radius: 0.75rem;
 
 .notfellchen-card-header {
   background-color: $primary;
+  display: flex;
 }
 
 .notfellchen-card-header:first-child {
@@ -40,6 +41,13 @@ $card-radius: 0.75rem;
   flex-grow: 1;
   font-weight: bold;
   padding: 0.75rem;
+}
+
+.notfellchen-card-header-title button {
+  margin-left: auto;
+  border: none;
+  border-radius: 5px;
+  padding: 10px;
 }
 
 .notfellchen-card-content {
@@ -68,6 +76,11 @@ $card-radius: 0.75rem;
 // Modal //
 ///////////
 
+.notfellchen-modal {
+  border: none;
+  padding: 0;
+}
+
 .notfellchen-modal::backdrop {
   background-color: rgba(79, 79, 79, 0.55);
 }
@@ -84,7 +97,7 @@ $card-radius: 0.75rem;
 // Gallery //
 /////////////
 
-.photo-gallery {
+.notfellchen-photo-gallery {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
