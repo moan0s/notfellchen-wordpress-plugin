@@ -1,19 +1,8 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // Functions to open and close a modal
-    function openModal($el) {
-        //$el.classList.add('is-active');
-
-        $el.style.display = 'block';
-    }
-
-    function closeModal($el) {
-        //$el.classList.remove('is-active');
-        $el.style.display = 'none';
-    }
 
     function closeAllModals() {
         (document.querySelectorAll('.notfellchen-modal') || []).forEach(($modal) => {
-            closeModal($modal);
+            $modal.close();
         });
     }
 
@@ -23,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const $target = document.getElementById(modal);
 
         $trigger.addEventListener('click', () => {
-            openModal($target);
+            $target.showModal();
         });
     });
 
@@ -32,7 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const $target = $close.closest('.notfellchen-modal');
 
         $close.addEventListener('click', () => {
-            closeModal($target);
+            $target.close();
         });
     });
 

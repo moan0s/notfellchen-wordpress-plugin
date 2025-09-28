@@ -13,6 +13,7 @@
 </head>
 <body>
 
+
 <div class="content" style="max-width:80em;padding: 10px;margin: auto">
     <div class="card-container">
         <div class="card an-card">
@@ -80,8 +81,9 @@
             <div class="notfellchen-modal-card">
                 <header class="notfellchen-modal-card-head">
                     <h2 class="notfellchen-modal-card-title">Beschreibung</h2>
-                        <button class="notfellchen-delete"
-                                aria-label="Schließen">x</button>
+                    <button class="notfellchen-delete"
+                            aria-label="Schließen">x
+                    </button>
                 </header>
                 <section class="notfellchen-modal-card-body">
                     <p>
@@ -100,5 +102,14 @@
         </dialog>
     </div>
 </div>
+
+
+<dialog id="modal-adoption-notice2" class="notfellchen-modal" closedby="any">
+    <button autofocus class="notfellchen-delete">Close</button>
+    <p>This modal dialog has a groovy backdrop!</p>
+</dialog>
+<a class="js-modal-trigger" data-target="modal-adoption-notice2">
+    weiterlesen
+</a>
 </body>
 </html>
