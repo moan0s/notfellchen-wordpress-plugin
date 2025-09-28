@@ -133,7 +133,7 @@ wp_enqueue_script_module( 'modal-trigger', plugins_url( '/js/modal-trigger.js', 
 
 
 function notfellchen_add_read_more( $text, $key ) {
-    $replacement = '… <a class="js-modal-trigger" data-target="modal-adoption-notice' . esc_attr( $key ) . '">'
+    $replacement = '… <a class="js-modal-trigger" data-target="notfellchen-modal-adoption-notice-' . esc_attr( $key ) . '">'
                    . __( 'weiterlesen', 'notfellchen' ) . '</a></p>';
     // Replace the last closing </p>
     $result = preg_replace( '/<\/p>$/', $replacement, $text );
@@ -225,7 +225,8 @@ function notfellchen_adoption_notices_fetch( $organization_id, $api_token ) {
                 <?php esc_html__( 'Keine Vermittlungen gefunden.', 'notfellchen' ) ?>
             </div>
             <div class="message-body content">
-                Es konnten keine aktuellen Vermittlungen gefunden werden. Schau zu einem späteren Zeitpunkt noch einmal oder nutze die <a href="https://notfellchen.org/suchen/">Umkreissuche</a>.
+                Es konnten keine aktuellen Vermittlungen gefunden werden. Schau zu einem späteren Zeitpunkt noch einmal
+                oder nutze die <a href="https://notfellchen.org/suchen/">Umkreissuche</a>.
             </div>
         </div>
         <?php return ob_get_clean();
@@ -244,13 +245,13 @@ function notfellchen_adoption_notices_fetch( $organization_id, $api_token ) {
         $description_raw = isset( $adoption_notice['description'] ) ? $adoption_notice['description'] : '';
 
         ?>
-        <div class="card an-card">
-            <div class="card-header">
-                <h3 class="card-header-title"><?php echo esc_html( $name ); ?></h3>
+        <div class="notfellchen-card">
+            <div class="notfellchen-card-header">
+                <h3 class="notfellchen-card-header-title"><?php echo esc_html( $name ); ?></h3>
             </div>
-            <div class="card-content">
+            <div class="notfellchen-card-content">
                 <?php if ( ! empty( $adoption_notice['photos'] ) && is_array( $adoption_notice['photos'] ) ): ?>
-                    <div class="photo-gallery gallery block">
+                    <div class="notfellchen-photo-gallery notfellchen-gallery notfellchen-block">
                         <?php foreach ( $adoption_notice['photos'] as $photo ):
                             if ( ! is_array( $photo ) ) {
                                 continue;
@@ -261,7 +262,7 @@ function notfellchen_adoption_notices_fetch( $organization_id, $api_token ) {
                             $width   = isset( $photo['width'] ) ? intval( $photo['width'] ) : '';
                             $height  = isset( $photo['height'] ) ? intval( $photo['height'] ) : '';
                             ?>
-                            <div class="gallery-photo">
+                            <div class="notfellchen-gallery-photo">
                                 <a href="<?php echo esc_url( $img_url ); ?>"
                                    data-pswp-width="<?php echo esc_attr( $width ); ?>"
                                    data-pswp-height="<?php echo esc_attr( $height ); ?>"
@@ -275,7 +276,7 @@ function notfellchen_adoption_notices_fetch( $organization_id, $api_token ) {
                     <hr>
                 <?php endif; ?>
 
-                <div class="content block">
+                <div class="notfellchen-block">
                     <?php if ( ! empty( $adoption_notice['location_details'] ) ): ?>
                         <p>
                             <strong><?php echo esc_html__( 'Standort:', 'notfellchen' ); ?></strong> <?php echo esc_html( $adoption_notice['location_details'] ); ?>
@@ -307,7 +308,7 @@ function notfellchen_adoption_notices_fetch( $organization_id, $api_token ) {
                     ?>
                 </div>
             </div>
-            <div class="card-footer">
+            <div class="notfellchen-card-footer">
 
                 <footer class="notfellchen-card-footer-item">
                     <?php
@@ -320,30 +321,28 @@ function notfellchen_adoption_notices_fetch( $organization_id, $api_token ) {
         </div>
 
         <?php if ( isset( $adoption_notice['description'] ) ) : ?>
-            <div id="modal-adoption-notice<?php echo esc_attr( $key ); ?>" class="modal">
-                <div class="modal-background"></div>
-                <div class="modal-card">
-                    <header class="modal-card-head">
-                        <p class="modal-card-title"><?php echo esc_html__( 'Beschreibung', 'notfellchen' ); ?></p>
-                        <button class="delete"
-                                aria-label="<?php echo esc_attr__( 'Schließen', 'notfellchen' ); ?>"></button>
-                    </header>
-                    <section class="modal-card-body">
-                        <div class="content">
-                            <?php
-                            $description_html = $Parsedown->text( $adoption_notice['description'] );
-                            echo wp_kses( $description_html, $allowed_html );
-                            ?>
-                        </div>
-                    </section>
-                    <footer class="modal-card-foot">
-                        <?php if ( ! empty( $url ) ) : ?>
-                            <a href="<?php echo esc_url( $url ); ?>" class="button is-primary is-fullwidth"
-                               rel="noopener noreferrer"><?php echo esc_html__( 'Mehr erfahren', 'notfellchen' ); ?></a>
-                        <?php endif; ?>
-                    </footer>
-                </div>
-            </div>
+            <dialog id="notfellchen-modal-adoption-notice-<?php echo esc_attr( $key ); ?>"
+                    class="notfellchen-modal notfellchen-card" closedby="any">
+                <header class="notfellchen-modal-card-header">
+                    <p class="notfellchen-modal-card-header-title"><?php echo esc_html__( 'Beschreibung', 'notfellchen' ); ?></p>
+                    <button class="notfellchen-delete"
+                            aria-label="<?php echo esc_attr__( 'Schließen', 'notfellchen' ); ?>"></button>
+                </header>
+                <section class="notfellchen-card-content">
+                    <div class="">
+                        <?php
+                        $description_html = $Parsedown->text( $adoption_notice['description'] );
+                        echo wp_kses( $description_html, $allowed_html );
+                        ?>
+                    </div>
+                </section>
+                <footer class="notfellchen-card-footer">
+                    <?php if ( ! empty( $url ) ) : ?>
+                        <a href="<?php echo esc_url( $url ); ?>" class="button is-primary is-fullwidth"
+                           rel="noopener noreferrer"><?php echo esc_html__( 'Mehr erfahren', 'notfellchen' ); ?></a>
+                    <?php endif; ?>
+                </footer>
+            </dialog>
         <?php endif; ?>
 
         <?php

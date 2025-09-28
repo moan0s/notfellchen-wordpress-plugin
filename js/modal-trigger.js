@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Add a click event on various child elements to close the parent modal
-    (document.querySelectorAll('.notfellchen-mxodal, .notfellchen-delete') || []).forEach(($close) => {
+    (document.querySelectorAll('.notfellchen-delete') || []).forEach(($close) => {
         const $target = $close.closest('.notfellchen-modal');
 
         $close.addEventListener('click', () => {
