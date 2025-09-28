@@ -323,10 +323,11 @@ function notfellchen_adoption_notices_fetch( $organization_id, $api_token ) {
         <?php if ( isset( $adoption_notice['description'] ) ) : ?>
             <dialog id="notfellchen-modal-adoption-notice-<?php echo esc_attr( $key ); ?>"
                     class="notfellchen-modal notfellchen-card" closedby="any">
-                <header class="notfellchen-modal-card-header">
-                    <p class="notfellchen-modal-card-header-title"><?php echo esc_html__( 'Beschreibung', 'notfellchen' ); ?></p>
+                <header class="notfellchen-card-header">
+                    <h2 class="notfellchen-card-header-title"><?php echo esc_html__( 'Beschreibung', 'notfellchen' ); ?></h2>
                     <button class="notfellchen-delete"
-                            aria-label="<?php echo esc_attr__( 'Schließen', 'notfellchen' ); ?>"></button>
+                            aria-label="<?php echo esc_attr__( 'Schließen', 'notfellchen' ); ?>">x
+                    </button>
                 </header>
                 <section class="notfellchen-card-content">
                     <div class="">
@@ -337,10 +338,12 @@ function notfellchen_adoption_notices_fetch( $organization_id, $api_token ) {
                     </div>
                 </section>
                 <footer class="notfellchen-card-footer">
-                    <?php if ( ! empty( $url ) ) : ?>
-                        <a href="<?php echo esc_url( $url ); ?>" class="button is-primary is-fullwidth"
-                           rel="noopener noreferrer"><?php echo esc_html__( 'Mehr erfahren', 'notfellchen' ); ?></a>
-                    <?php endif; ?>
+                    <div class="notfellchen-card-footer-item">
+                        <?php if ( ! empty( $url ) ) : ?>
+                            <a href="<?php echo esc_url( $url ); ?>" class="button is-primary is-fullwidth"
+                               rel="noopener noreferrer"><?php echo esc_html__( 'Mehr erfahren', 'notfellchen' ); ?></a>
+                        <?php endif; ?>
+                    </div>
                 </footer>
             </dialog>
         <?php endif; ?>
@@ -369,7 +372,6 @@ function notfellchen_adoption_notices_shortcode( $atts ) {
     }
 
     $api_token = isset( $opts['api_token'] ) ? $opts['api_token'] : '';
-
 
     return notfellchen_adoption_notices_fetch( $organization_id, $api_token );
 }
